@@ -1,9 +1,23 @@
 # V&V Engineering Kit — Software Quality, Testing & Performance Playbook
 
-[![CI Quality Gate](https://github.com/francito69/vv-engineering-kit/actions/workflows/ci-quality-gate.yml/badge.svg)](https://github.com/francito69/vv-engineering-kit/actions/workflows/ci-quality-gate.yml)
+[![CI Quality Gate](https://github.com/franzinga/vv-engineering-kit/actions/workflows/ci-quality-gate.yml/badge.svg)](https://github.com/franzinga/vv-engineering-kit/actions/workflows/ci-quality-gate.yml)
+[![Release](https://img.shields.io/github/v/release/franzinga/vv-engineering-kit?color=0E7490)](https://github.com/franzinga/vv-engineering-kit/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-Kit profesional y repositorio plantilla (*GitHub Template Repository*) para aplicar **Verificación y Validación de Software (V&V)**, **Quality Gates en CI/CD** y **Pruebas de Rendimiento con Apache JMeter** desde el día uno en cualquier proyecto de software.
+Kit profesional y **GitHub Template Repository** para aplicar **Verificación y Validación de Software (V&V)**, **Quality Gates en CI/CD** y **Pruebas de Rendimiento con Apache JMeter** desde el día uno en cualquier proyecto de software.
+
+---
+
+## Flujo de Quality Gates (V&V Pipeline)
+
+```mermaid
+flowchart LR
+    A["1. Requisitos ISO 29148<br/>y Matriz RBT (P × I)"] --> B["2. Static Analysis<br/>Lint + SAST / SCA"]
+    B --> C["3. Unit & Integration<br/>FIRST + Contratos + Cobertura"]
+    C --> D["4. E2E Crítico<br/>POM Headless"]
+    D --> E["5. Performance CLI<br/>JMeter (p95 / APDEX)"]
+    E --> F["6. Release Report<br/>Go / No-Go (ISO 29119-3)"]
+```
 
 ---
 
@@ -15,10 +29,12 @@ Kit profesional y repositorio plantilla (*GitHub Template Repository*) para apli
 | [docs/GUIA_COMPLETA_JMETER.md](./docs/GUIA_COMPLETA_JMETER.md) | Guía profesional completa de los **25 capítulos** del Manual Oficial de Apache JMeter (CLI Non-GUI, Scoping Rules, protocolos Web/JDBC/JMS/REST/SOAP, Kotlin/Java DSL, pruebas distribuidas RMI/SSL, Dashboard APDEX, InfluxDB+Grafana, JSR223/Groovy, Component/Properties/Functions Reference, Regex y cURL). |
 | [docs/templates/TEST_PLAN.md](./docs/templates/TEST_PLAN.md) | Plantilla ligera de Plan de Pruebas Basado en Riesgos (`P × I`), alcance, exclusiones, riesgos residuales y criterios de entrada/salida. |
 | [docs/templates/RELEASE_REPORT.md](./docs/templates/RELEASE_REPORT.md) | Plantilla de Informe Final de V&V / Release Go-No-Go (ISO/IEC/IEEE 29119-3) con métricas con denominadores explícitos y límites de evidencia. |
+| [perf/sample-rest-api.jmx](./perf/sample-rest-api.jmx) | Plan base ejecutable de Apache JMeter en modo CLI (parametrizado con `${__P(...)}`, aserción HTTP 200 y SLA de latencia `<= 500 ms`, sin listeners pesados). |
+| [perf/run-jmeter.ps1](./perf/run-jmeter.ps1) / [perf/run-jmeter.sh](./perf/run-jmeter.sh) | Scripts listos para ejecutar pruebas de carga de Apache JMeter en modo **CLI (Non-GUI)** con generación automática del **Dashboard HTML (APDEX/p95)**. |
 | [.github/pull_request_template.md](./.github/pull_request_template.md) | Checklist técnica de Code Review enfocada en bordes, contratos, seguridad y calidad de aserciones. |
 | [.github/ISSUE_TEMPLATE/bug_report.md](./.github/ISSUE_TEMPLATE/bug_report.md) | Plantilla reproducible de reporte de defectos (Severidad vs. Prioridad, versión, pasos y evidencia). |
-| [.github/workflows/ci-quality-gate.yml](./.github/workflows/ci-quality-gate.yml) | Workflow de GitHub Actions que valida la integridad del kit, enlaces internos y reglas de higiene en cada `push` y `pull_request`. |
-| [perf/run-jmeter.ps1](./perf/run-jmeter.ps1) / [perf/run-jmeter.sh](./perf/run-jmeter.sh) | Scripts listos para ejecutar pruebas de carga de Apache JMeter en modo **CLI (Non-GUI)** con generación automática del **Dashboard HTML (APDEX/p95)**. |
+| [.github/workflows/ci-quality-gate.yml](./.github/workflows/ci-quality-gate.yml) | Workflow de GitHub Actions que valida la integridad del kit, sintaxis XML de planes `.jmx`, enlaces internos y reglas de higiene en cada `push` y `pull_request`. |
+| [CHANGELOG.md](./CHANGELOG.md) / [CONTRIBUTING.md](./CONTRIBUTING.md) | Historial de versiones SemVer y guía de contribución. |
 
 ---
 
@@ -32,15 +48,15 @@ Kit profesional y repositorio plantilla (*GitHub Template Repository*) para apli
 ### 2. En un proyecto existente
 Copia únicamente las carpetas que necesites (`.github/`, `docs/templates/`, `perf/`) a la raíz de tu repositorio.
 
-### 3. Ejecutar pruebas de carga con Apache JMeter (CLI)
+### 3. Ejecutar el plan de ejemplo con Apache JMeter (CLI Non-GUI)
 ```powershell
 # Windows (PowerShell)
-.\perf\run-jmeter.ps1 -TestPlan .\perf\mi_plan.jmx -HostName "staging.miapp.com" -Threads 50 -Loops 20
+.\perf\run-jmeter.ps1 -TestPlan .\perf\sample-rest-api.jmx -HostName "staging.miapp.com" -Threads 50 -Loops 20
 ```
 
 ```bash
 # Linux / macOS
-./perf/run-jmeter.sh perf/mi_plan.jmx staging.miapp.com 50 20
+./perf/run-jmeter.sh perf/sample-rest-api.jmx staging.miapp.com 50 20
 ```
 
 ---

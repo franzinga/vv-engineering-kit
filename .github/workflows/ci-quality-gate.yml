@@ -19,12 +19,15 @@ jobs:
           required_files=(
             "README.md"
             "LICENSE"
+            "CHANGELOG.md"
+            "CONTRIBUTING.md"
             "docs/PLAYBOOK_VV_PROFESIONAL.md"
             "docs/GUIA_COMPLETA_JMETER.md"
             "docs/templates/TEST_PLAN.md"
             "docs/templates/RELEASE_REPORT.md"
             ".github/pull_request_template.md"
             ".github/ISSUE_TEMPLATE/bug_report.md"
+            "perf/sample-rest-api.jmx"
             "perf/run-jmeter.ps1"
             "perf/run-jmeter.sh"
           )
@@ -39,16 +42,21 @@ jobs:
       - name: Check for forbidden local links and relative link integrity
         run: |
           python3 - << 'EOF'
-          import os, re, sys
+          import os, re, sys, xml.etree.ElementTree as ET
 
           errors = []
           for root, _, files in os.walk("."):
               if ".git" in root.split(os.sep):
                   continue
               for fn in files:
+                  path = os.path.join(root, fn)
+                  if fn.endswith(".jmx"):
+                      try:
+                          ET.parse(path)
+                      except ET.ParseError as exc:
+                          errors.append(f"{path}: invalid JMX XML -> {exc}")
                   if not fn.endswith(".md"):
                       continue
-                  path = os.path.join(root, fn)
                   text = open(path, encoding="utf-8").read()
                   if "file:///" in text:
                       errors.append(f"{path}: contains forbidden local file:/// link")
@@ -62,7 +70,7 @@ jobs:
               for e in errors:
                   print(f"::error::{e}")
               sys.exit(1)
-          print("Markdown link and hygiene check passed.")
+          print("Markdown link, JMX XML and hygiene check passed.")
           EOF
 
       - name: Validate shell script syntax
