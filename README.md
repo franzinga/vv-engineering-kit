@@ -12,11 +12,11 @@ Kit profesional y **GitHub Template Repository** para aplicar **Verificación y 
 
 ```mermaid
 flowchart LR
-    A["1. Requisitos ISO 29148<br/>y Matriz RBT (P × I)"] --> B["2. Static Analysis<br/>Lint + SAST / SCA"]
-    B --> C["3. Unit & Integration<br/>FIRST + Contratos + Cobertura"]
-    C --> D["4. E2E Crítico<br/>POM Headless"]
-    D --> E["5. Performance CLI<br/>JMeter (p95 / APDEX)"]
-    E --> F["6. Release Report<br/>Go / No-Go (ISO 29119-3)"]
+    A["1. Requisitos ISO 29148 y RBT"] --> B["2. Static Analysis: Lint y SAST"]
+    B --> C["3. Unit y Integration: FIRST y Cobertura"]
+    C --> D["4. E2E Critico: POM Headless"]
+    D --> E["5. Performance CLI: JMeter p95 y APDEX"]
+    E --> F["6. Release Report: Go/No-Go ISO 29119"]
 ```
 
 ---
